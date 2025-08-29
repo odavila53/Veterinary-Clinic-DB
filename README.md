@@ -31,7 +31,7 @@ You may work individually or in pairs (maximum of two students). Enter your deta
 
 | Name              | SFSU Email          | Course Section       | GitHub Username     |
 |:-----------------:|:-------------------:|:-------------------:|:------------------:|
-| Oliver Davila |   |odavila@mail.sfsu.edu|    | CSC 675-02 |        | odavila53 |
+| Oliver Davila     | odavila@mail.sfsu.edu|   CSC 675-02       |  odavila53 |
 | [Enter full name] | [Enter SFSU email]  | [Enter Course Section] | [Enter GitHub username] |
 
 
