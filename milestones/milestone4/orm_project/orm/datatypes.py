@@ -30,17 +30,24 @@
 
 class Integer:
     def __init__(self, type="INTEGER", length=None):
+        # self.type is the user's input
         self.type = type
         self.length = length
 
     # TODO: Implement a method to validate if the integer type is within valid ranges (e.g., for different database systems)
     def validate(self):
-        pass
+        valid_int_types = {"INTEGER", "SMALLINT", "TINYINT", "MEDIUMINT", "BIGINT", "INT"}
+        # Using upper() since datatypes in SQL are uppercase
+        if self.type.upper() not in valid_int_types:
+            raise ValueError(f"Invalid integer type '{self.type}'. Must be one of {valid_int_types}")
 
     # TODO: Implement a method to get the SQL representation of the integer type (e.g., "INTEGER", "TINYINT", ...)
     def to_sql(self):
-        pass
-
+        self.validate()
+        if self.length is None:
+            pass
+        elif self.length < 1:
+            raise ValueError(f"Invalid integer length '{self.length}'. Must have at least length of 1.")
 
 class String:
     def __init__(self, type='TEXT', length=None):
@@ -49,11 +56,19 @@ class String:
 
     # TODO: Implement a method to validate if the length is a positive integer and within valid database constraints
     def validate_length(self):
-        pass
-
+        # valid_string_types = {"CHAR", "VARCHAR", "BINARY", "TINYTEXT", "MEDIUMTEXT", "TEXT", "LONGTEXT"}
+        # isinstance(): Returns true if specified object is of the specified type
+        if self.length is not None:
+            is_valid = isinstance(self.length, int) and self.length >= 1
+            if not is_valid:
+                raise ValueError(f"Invalid length {self.length}")
     # TODO: Implement a method to get the SQL representation of the string type, including length if provided (e.g., "TEXT(255), VARCHAR(255), CHAR(2) ...")
     def to_sql(self):
-        pass
+        self.validate_length()
+        # if self.length:
+        #     return f"{self.type.upper()}({self.length})"
+        # return self.type.upper()
+        return f"{self.type.upper()}({self.length})" if self.length else self.type.upper()
 
 class Float:
     def __init__(self, type='FLOAT'):
