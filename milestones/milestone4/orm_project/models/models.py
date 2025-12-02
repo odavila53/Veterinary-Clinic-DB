@@ -19,9 +19,9 @@
 #
 # Below you can find two models examples that demonstrate the usage of the base class
 
-from orm.columns import Column
-from orm.datatypes import Integer, String, Boolean
-from orm.base import Base
+from milestones.milestone4.orm_project.orm.columns import Column
+from milestones.milestone4.orm_project.orm.datatypes import Integer, String, Boolean
+from milestones.milestone4.orm_project.orm.base import Base
 
 class Company(Base):
     """Company model represents a company entity in the system."""

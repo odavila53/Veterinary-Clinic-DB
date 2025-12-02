@@ -19,7 +19,7 @@
 # NOTE: This is not a formal unit test file. You are encouraged to add and run meaningful tests
 # here as you build your ORM functionality.
 
-from models.models import *
+from milestones.milestone4.orm_project.models.models import *
 
 """
 Example usage with sample models.
