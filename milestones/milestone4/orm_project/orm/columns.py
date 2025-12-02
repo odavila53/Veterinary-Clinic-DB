@@ -52,17 +52,34 @@ class Column:
     # TODO: Implement a method to return the SQL representation of the column (e.g., "VARCHAR(255) NOT NULL")
     def to_sql(self):
         # The column definition consists of the TYPE + CONSTRAINTS (e.g. VARCHAR(255) NOT NULL)
-        # We need to get the type string from the type object (e.g. Integer().get_sql_type() returns INTEGER)
-        object_type = self.type.get_sql_type()
-        pass
+        # If the user passed the class 'Integer', then turn it into Integer()
+        if isinstance(self.type, type):
+            instance_type = self.type()
+        else:
+            instance_type = self.type
+
+        # Get the SQL for the type (e.g. VARCHAR(255))
+        sql_type = instance_type.to_sql()
+        # Get the constraints
+        constraints = self.get_constraints()
+
+        if constraints:
+            return f"{sql_type} {constraints}"
+        
+        return sql_type
 
     # TODO: Implement a method to validate if the column's type is valid (e.g., check against allowed types like INT, VARCHAR, etc.)
     def validate_type(self):
-        pass
+        # Access it to see if it even exists
+        try:
+            self.type.validate()
+            return True
+        except ValueError:
+            return False
 
     # TODO: Implement a method to check if the column is part of a primary key.
     def is_primary_key(self):
-        return self.primary_key is not None
+        return self.primary_key
 
     # TODO: Implement a method to return a dictionary representation of the column (e.g., {"type": "VARCHAR", "nullable": True, ...})
     def to_dict(self):
