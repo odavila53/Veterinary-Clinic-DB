@@ -76,11 +76,16 @@ class Float:
 
     # TODO: Implement a method to validate if the float type fits the allowed precision for the database (e.g., not exceeding maximum limits)
     def validate(self):
-        pass
+        # Same logic as Integer class
+        valid_float_types = {"FLOAT", "DOUBLE", "DECIMAL", "NUMERIC", "REAL"}
+
+        if self.type.upper() not in valid_float_types:
+            raise ValueError(f"Invalid float type '{self.type}'. Must be one of {valid_float_types}")
 
     # TODO: Implement a method to get the SQL representation of the float type (e.g., "REAL")
     def to_sql(self):
-        pass
+        self.validate()
+        return self.type.upper()
 
 class Boolean:
     def __init__(self):
@@ -88,11 +93,14 @@ class Boolean:
 
     # TODO: Implement a method to validate if the boolean type is correctly represented (should only allow True, False, or NULL)
     def validate(self):
-        pass
+        # BOOLEAN is the only datatype when declared
+        if self.type.upper() != "BOOLEAN":
+            raise ValueError("Boolean type must be 'BOOLEAN'")
 
     # TODO: Implement a method to get the SQL representation of the boolean type (e.g., "BOOLEAN")
     def to_sql(self):
-        pass
+        self.validate()
+        return "BOOLEAN"
 
 class Date:
     def __init__(self, type='DATE'):
@@ -100,11 +108,16 @@ class Date:
 
     # TODO: Implement a method to validate if the date type is correctly formatted (e.g., for DATE: "YYYY-MM-DD")
     def validate(self):
-        pass
+        # Note: types such as CURDATE, NOW(), etc is the content. This file only handles defining the type
+        # How to check for "YYYY-MM-DD" format?
+        valid_date_types = {"DATE", "DATETIME", "TIMESTAMP", "YEAR", "TIME"}
+        if self.type.upper() not in valid_date_types:
+            raise ValueError(f"Invalid date type '{self.type}'. Must be one of {valid_date_types}")
 
     # TODO: Implement a method to get the SQL representation of the date type (e.g., "DATE", "TIMESTAMP", "DATETIME"...)
     def to_sql(self):
-        pass
+        self.validate()
+        return self.type.upper()
 
 class Blob:
     def __init__(self):
@@ -112,8 +125,11 @@ class Blob:
 
     # TODO: Implement a method to validate if the BLOB type is appropriately used for binary data storage
     def validate(self):
-        pass
+        # valid_blob_types = {"BLOB", "TINYBLOB", "MEDIUMBLOB", "LONGBLOB"}
+        if self.type.upper() != "BLOB":
+            raise ValueError(f"Blob type must be 'BLOB'")
 
     # TODO: Implement a method to get the SQL representation of the BLOB type (e.g., "BLOB")
     def to_sql(self):
-        pass
+        self.validate()
+        return "BLOB"

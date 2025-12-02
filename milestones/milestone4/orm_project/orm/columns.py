@@ -59,7 +59,7 @@ class Column:
 
     # TODO: Implement a method to check if the column is part of a primary key.
     def is_primary_key(self):
-        pass
+        return self.primary_key
 
     # TODO: Implement a method to return a dictionary representation of the column (e.g., {"type": "VARCHAR", "nullable": True, ...})
     def to_dict(self):
@@ -67,8 +67,40 @@ class Column:
 
     # TODO: Implement a method to generate the column's constraints as a string (e.g., "NOT NULL", "UNIQUE", "REFERENCES TableName(column_name)")
     def get_constraints(self):
-        pass
+        """ SQL constraints for columns are usually in this order:
+                1. Primary Key, Autoincrement
+                2. Not null/unique
+                3. Default values
+                4. References/foreign key
+        """
+        constraints = []
+        if self.primary_key:
+            constraints.append("PRIMARY KEY")
+        if self.auto_increment:
+            constraints.append("AUTOINCREMENT")
+        if not self.nullable:
+            constraints.append("NOT NULL")
+        if self.unique:
+            constraints.append("UNIQUE")
+        if self.default is not None and self.default is not True:
+            # Handle the different types of defaults
+            if isinstance(self.default, str):
+                constraints.append(f"DEFAULT '{self.default}'")
+            else:
+                constraints.append(f"DEFAULT {self.default}")
+        if self.foreign_key:
+            constraints.append(f"REFERENCES {self.foreign_key}")
+            if self.on_delete:
+                constraints.append(f"ON DELETE {self.on_delete}")
+            if self.on_update:
+                constraints.append(f"ON UPDATE {self.on_update}")
+        
+        return " ".join(constraints)
 
     # TODO: Implement a method to check if the column has a foreign key constraint.
     def is_foreign_key(self):
-        pass
+        # Foreign keys attribute will have a value thats not NULL
+        if self.foreign_key is None:
+            return True
+        else:
+            return False
