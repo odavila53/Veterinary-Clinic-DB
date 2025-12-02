@@ -7,7 +7,7 @@ load_dotenv()
 
 class MySQL:
     @staticmethod
-    def instance():
+    def get_instance():
         """
         Establishes and returns a connection and cursor to a MySQL database.
 
@@ -30,5 +30,9 @@ class MySQL:
         cursor = connection.cursor(dictionary=True)
         return connection, cursor
 
-
+class Oracle:
+    """
+    Provide all the connection parameters for an Oracle DB
+    """
+    pass
 

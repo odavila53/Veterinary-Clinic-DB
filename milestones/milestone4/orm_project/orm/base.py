@@ -30,8 +30,8 @@
 # inherit the methods for database interaction.
 
 
-from dbconnectors import MySQL
-from columns import Column
+from milestones.milestone4.orm_project.orm.dbconnectors import MySQL
+from milestones.milestone4.orm_project.orm.columns import Column
 
 
 class Base:
@@ -191,3 +191,8 @@ class Base:
             - Return the generated GROUP BY condition string.
         """
         pass
+
+    def columns(cls):
+        # creates columns in this form
+        # {album_id: Column(primary_key, auto_increment, integer)
+        return {field: column for field, column in cls.__dict__.items() if isinstance()}
