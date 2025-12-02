@@ -16,4 +16,4 @@ env/
 
 # Ignore system-specific files
 .DS_Store
-Thumbs.db
+Thumbs.db.env
