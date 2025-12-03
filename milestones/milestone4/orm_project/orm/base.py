@@ -72,7 +72,7 @@ class Base:
         conn, cursor = MySQL.get_instance()
 
         # Get the table name from class name (User -> 'users)
-        table_name = self.__class__.__name__.lower() + 's'
+        table_name = self.__class__.__name__.lower()
 
         # Get all the column definitions from the class
         columns = self.__class__.columns()
@@ -123,7 +123,7 @@ class Base:
         conn, cursor = MySQL.get_instance()
 
         # Get the table name from class name
-        table_name = self.__class__.__name__.lower() + 's'
+        table_name = self.__class__.__name__.lower()
         # Get all column definitions from class
         columns = self.__class__.columns()
         # SET clause: name = %s, email = %s
@@ -209,7 +209,7 @@ class Base:
         conn, cursor = MySQL.get_instance()
 
         # Get table name from class name
-        table_name = cls.__name__.lower() + 's'
+        table_name = cls.__name__.lower()
 
         # Build DELETE query
         sql = f"DELETE FROM {table_name} WHERE id = %s"
@@ -238,7 +238,7 @@ class Base:
         """
         pass
         conn, cursor = MySQL.get_instance()
-        table_name = cls.__name__.lower() + 's'
+        table_name = cls.__name__.lower()
 
         sql = f"SELECT * FROM {table_name}"
 
@@ -282,7 +282,7 @@ class Base:
             - Return the results as instances of the model.
         """
         conn, cursor = MySQL.get_instance()
-        table_name = cls.__name__.lower() + 's'
+        table_name = cls.__name__.lower()
 
         # If there are no filters
         if not filters:
@@ -329,21 +329,19 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        table_name = cls.__name__.lower() + 's'
-        columns = cls.columns()
-        # Get all columns defs
-        
-        column_defs = []
-        for col_name, col_obj in columns.items():
-            # Get the SQL for this column
-            col_sql = col_obj.to_sql()
-            column_defs.append(f"{col_name} {col_sql}")
-        # Join all columns
-        columns_sql = ', '.join(column_defs)
-        # Build and return the table statement
-        sql = f"CREATE TABLE {table_name} ({columns_sql})"
+        conn, cursor = MySQL.get_instance()
 
-        return sql
+        try:
+            sql = cls.create_schema()
+            cursor.execute(sql)
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
+
     @classmethod
     def create_schema(cls):
         """Generate the schema for the model in the database.
@@ -354,7 +352,18 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+        table_name = cls.__name__.lower()
+        columns = cls.columns()
+        column_defs = []
+
+        for col_name, col_obj in columns.items():
+            col_sql = col_obj.to_sql()
+            column_defs.append(f"{col_name} {col_sql}")
+
+        columns_sql = ', ',join(column_defs)
+        sql = f"CREATE TABLE {table_name} ({columns_sql})"
+
+        return sql
 
     @classmethod
     def join(cls, models):
@@ -366,7 +375,27 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Return the joined results.
         """
-        pass
+        conn, cursor = MySQL.get_instance()
+
+        # Join two models together
+        table1 = cls.__name__.lower()
+        sql = f"SELECT * FROM {table1}"
+
+        # Add each JOIN
+        for model, on_clause in models:
+            table2 = model.__name__.lower()
+            sql += f" JOIN {table2} ON {on_clause}"
+
+        try:
+            # Execute query
+            cursor.execute(sql)
+            rows = cursor.fetchall()
+            return rows
+        except Exception as e:
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
     @classmethod
     def where(cls, **conditions):
