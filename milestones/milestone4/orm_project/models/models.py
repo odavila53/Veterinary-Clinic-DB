@@ -35,9 +35,13 @@ class User(Base):
         # Gonna figure out why its this way
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     @classmethod
     def descriptor(cls):
-        return "User"
+        # Name of class/table (lowercase)
+        return cls.__name__.lower()
 
 class User_Phone(Base):
     # Stores multiple phone numbers for users (composite PK)
@@ -50,11 +54,14 @@ class User_Phone(Base):
         super().__init__(**kwargs)
         self.user_id = kwargs.get('user_id')
         self.phone_number = kwargs.get('phone_number')
-        self.phone_number = kwargs.get('phone_type', 'mobile')
+        self.phone_type = kwargs.get('phone_type', 'mobile')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "User_Phone"
+        return cls.__name__.lower()
 
 class Address(Base):
     address_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -70,8 +77,11 @@ class Address(Base):
         self.state = kwargs.get('state')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Address"
+        return cls.__name__.lower()
 
 class Registered_User(Base):
     user_id = Column(Integer, primary_key=True, foreign_key="User(user_id)", on_delete="CASCADE")
@@ -79,6 +89,8 @@ class Registered_User(Base):
     first_name = Column(String)
     last_name = Column(String)
     email = Column(String, unique=True)
+    # From Business Requirement
+    registration_date = Column(Date)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -87,10 +99,14 @@ class Registered_User(Base):
         self.first_name = kwargs.get('first_name')
         self.last_name = kwargs.get('last_name')
         self.email = kwargs.get('email')
+        self.registration_date = kwargs.get('registration_date')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Registered_User"
+        return cls.__name__.lower()
 
 class Veterinarian(Base):
     # Specific roles for Vets
@@ -98,6 +114,9 @@ class Veterinarian(Base):
     license_number = Column(String)
     license_expire = Column(Date)
     years_exp = Column(Integer)
+    # From business requirement
+    license_status = Column(String)
+    # Should be boolean?
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -105,10 +124,17 @@ class Veterinarian(Base):
         self.license_number = kwargs.get('license_number')
         self.license_expire = kwargs.get('license_expire')
         self.years_exp = kwargs.get('years_exp')
+        self.license_status = kwargs.get('license_status')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def is_license_valid(self):
+        return self.license_status == 'active'
+    
     def descriptor(cls):
-        return "Veterinarian"
+        return cls.__name__.lower()
 
 class Account(Base):
     account_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -116,6 +142,8 @@ class Account(Base):
     # Table has DateTime, will figure out how to add that
     last_login = Column(Date)
     activation_status = Column(String, default="inactive")
+    # From business requirement
+    deactivation_date = Column(Date)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -123,10 +151,22 @@ class Account(Base):
         self.user_id = kwargs.get('user_id')
         self.last_login = kwargs.get('last_login')
         self.activation_status = kwargs.get('activation_status')
+        self.deactivation_date = kwargs.get('deactivation_date')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def reactivate(self):
+        self.activation_status = True
+        self.save()
+
+    def deactivate(self):
+        self.activation_status = False
+        self.save()
+
     def descriptor(cls):
-        return "Account"
+        return cls.__name__.lower()
 
 class Role(Base):
     role_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -140,9 +180,11 @@ class Role(Base):
         self.tracking_id = kwargs.get('tracking_id')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
 
     def descriptor(cls):
-        return "Role"
+        return cls.__name__.lower()
 
 class Permission(Base):
     permission_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -154,8 +196,11 @@ class Permission(Base):
         self.permission_name = kwargs.get('permission_name')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Permission"
+        return cls.__name__.lower()
 
 class Role_Permission(Base):
     role_id = Column(Integer, primary_key=True, foreign_key="Role(role_id)", on_delete="CASCADE")
@@ -168,7 +213,7 @@ class Role_Permission(Base):
         self.foreign_keys = []
 
     def descriptor(cls):
-        return "Role_Permission"
+        return cls.__name__.lower()
 
 class User_Role(Base):
     user_id = Column(Integer, primary_key=True, foreign_key="User(user_id)", on_delete="CASCADE")
@@ -179,9 +224,12 @@ class User_Role(Base):
         self.user_id = kwargs.get('user_id')
         self.role_id = kwargs.get('role_id')
         self.foreign_keys = []
+    
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
 
     def descriptor(cls):
-        return "User_Role"
+        return cls.__name__.lower()
 
 class Pet_Owner(Base):
     owner_id = Column(Integer, primary_key=True, foreign_key="Registered_User(user_id)", on_delete="CASCADE")
@@ -191,8 +239,11 @@ class Pet_Owner(Base):
         self.owner_id = kwargs.get('owner_id')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Pet_Owner"
+        return cls.__name__.lower()
     
 class Species(Base):
     species_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -204,8 +255,11 @@ class Species(Base):
         self.common_name = kwargs.get('common_name')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Species"
+        return cls.__name__.lower()
 
 class Breed(Base):
     breed_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -218,9 +272,12 @@ class Breed(Base):
         self.species_id = kwargs.get('species_id')
         self.breed_name = kwargs.get('breed_name')
         self.foreign_keys = []
+    
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
 
     def descriptor(cls):
-        return "Breed"
+        return cls.__name__.lower()
     
 class Pet(Base):
     pet_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -229,6 +286,9 @@ class Pet(Base):
     name = Column(String)
     birth_date = Column(Date)
     gender = Column(String)
+    # From business requirement
+    age = Column(Integer, default=0)
+    deceased_date = Column(Date)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -238,10 +298,25 @@ class Pet(Base):
         self.name = kwargs.get('name')
         self.birth_date = kwargs.get('birth_date')
         self.gender = kwargs.get('gender')
+        self.age = kwargs.get('age')
+        self.deceased_date = kwargs.get('deceased_date')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def mark_deceased(self, date_of_death):
+        return self.deceased_date == date_of_death
+
+    def is_senior(self, senior):
+        if self.age >= 7:
+            return True
+    
+    def schedule_visit(self):
+        pass
+
     def descriptor(cls):
-        return "Pet"
+        return cls.__name__.lower()
     
 class Emergency_Contact(Base):
     contact_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -250,6 +325,9 @@ class Emergency_Contact(Base):
     phone_number = Column(String)
     relationship = Column(String)
     priority_level = Column(Integer)
+    # From business
+    is_authorized_for_medical = Column(Boolean, default=False)
+    distance_from_clinic = Column(Float)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -259,16 +337,26 @@ class Emergency_Contact(Base):
         self.phone_number = kwargs.get('phone_number')
         self.relationship = kwargs.get('relationship')
         self.priority_level = kwargs.get('priority_level')
+        self.is_authorized_for_medical = kwargs.get('is_authorized_for_medical')
+        self.distance_from_clinic = kwargs.get('distance_from_clinic')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Emergency_Contact"
+        return cls.__name__.lower()
 
 class Appointment(Base):
     appointment_id = Column(Integer, primary_key=True, auto_increment=True)
     pet_id = Column(Integer, foreign_key="Pet(pet_id)", on_delete="CASCADE")
     appointment_type = Column(String)
     scheduled_date = Column(Date)
+    # From business model
+    status = Column(String, default='scheduled')
+    actual_start = Column(Date)
+    actual_end = Column(Date)
+    scheduled_duration_min = Column(Integer, default=30)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -276,10 +364,43 @@ class Appointment(Base):
         self.pet_id = kwargs.get("pet_id")
         self.appointment_type = kwargs.get('appointment_type')
         self.scheduled_date = kwargs.get('scheduled_date')
+        self.status = kwargs.get('status')
+        self.actual_start = kwargs.get('actual_start')
+        self.actual_end = kwargs.get('actual_end')
+        self.scheduled_duration_min = kwargs.get('scheduled_duration_min')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def check_in(self):
+        # Marks the appointment as attended and sets the start time
+        import datetime
+        self.status = 'attended'
+        self.actual_start = datetime.datetime.now()
+        self.save()
+
+    def check_out(self):
+        # Sets the end time for the appointment
+        import datetime
+        self.actual_end = datetime.datetime.now()
+        self.status = 'completed'
+        self.save()
+
+    def mark_no_show(self):
+        self.status = 'no-show'
+        self.save()
+
+    # Logic is off a bit
+    def mark_cancelled(self):
+        # Cancels the appointment if it hasn't happened yet
+        if self.status == 'attended':
+            raise ValueError("Cannpt cancel an appointment that has already started")
+        self.status = 'cancelled'
+        self.save()
+
     def descriptor(cls):
-        return "Appointment"
+        return cls.__name__.lower()
 
 class Medical_Record(Base):
     record_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -296,13 +417,15 @@ class Medical_Record(Base):
         self.foreign_keys = []
 
     def descriptor(cls):
-        return "Medical_Record"
+        return cls.__name__.lower()
     
 class Diagnosis(Base):
     diagnosis_id = Column(Integer, primary_key=True, auto_increment=True)
     record_id = Column(Integer, foreign_key="Medical_Record(record_id)", on_delete="CASCADE")
     diagnosis_name = Column(String)
     severity_level = Column(String)
+    # From business model
+    is_cross_transmissible = Column(Boolean, default=False)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -310,10 +433,31 @@ class Diagnosis(Base):
         self.record_id = kwargs.get('record_id')
         self.diagnosis_name = kwargs.get('diagnosis_name')
         self.severity_level = kwargs.get('severity_level')
+        self.is_cross_transmissible = kwargs.get('is_cross_transmissible')
         self.foreign_keys = []
+    
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
 
+    def check_transmission_risk(self, pet_id):
+        if not self.is_cross_transmissible:
+            return {
+                "pet_id": pet_id,
+                "diagnosis_id": self.diagnosis_id,
+                "risk": "none",
+                "reason": "Diagnosis is not cross-transmissible"
+            }
+        
+        severity = (self.severity_level or "").lower()
+        if severity == "high":
+            risk = "high"
+        elif severity == "medium":
+            risk = "medium"
+        else:
+            risk = "low"
+    
     def descriptor(cls):
-        return "Diagnosis"
+        return cls.__name__.lower()
 
 class Treatment_Protocol(Base):
     protocol_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -327,8 +471,11 @@ class Treatment_Protocol(Base):
         self.success_rate = kwargs.get('success_rate')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Treatment_Protocol"
+        return cls.__name__.lower()
 
 class Treatment(Base):
     treatment_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -352,8 +499,11 @@ class Treatment(Base):
         self.instructions = kwargs.get('instructions')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Treatment"
+        return cls.__name__.lower()
 
 class Treatment_Outcome(Base):
     outcome_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -371,14 +521,20 @@ class Treatment_Outcome(Base):
         self.follow_up = kwargs.get('follow_up')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Treatment_Outcome"
+        return cls.__name__.lower()
 
 class Medication(Base):
     medication_id = Column(Integer, primary_key=True, auto_increment=True)
     generic_name = Column(String)
     brand_name = Column(String)
     information = Column(String)
+    # From business model
+    quantity_in_stock = Column(Integer, default=0)
+    in_stock = Column(Boolean, default=True)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -386,10 +542,20 @@ class Medication(Base):
         self.generic_name = kwargs.get('generic_name')
         self.brand_name = kwargs.get('brand_name')
         self.information = kwargs.get('information')
+        self.quantity_in_stock = kwargs.get('quantity_in_stock', 0)
+        self.in_stock = kwargs.get('in_stock', True)
         self.foreign_keys = []
+
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def update_inventory(self, stock_change):
+        current_stock = self.quantity_in_stock or 0
+        self.quantity_in_stock = max(0, current_stock + stock_change)
+        self.save()
     
     def descriptor(cls):
-        return "Medication"
+        return cls.__name__.lower()
 
 class Side_Effect(Base):
     side_effect_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -404,7 +570,7 @@ class Side_Effect(Base):
         self.foreign_keys = []
 
     def descriptor(cls):
-        return "Side_Effect"
+        return cls.__name__.lower()
 
 class Medication_Side_Effect(Base):
     medication_id = Column(Integer, primary_key=True, foreign_key="Medication(medication_id)", on_delete="CASCADE")
@@ -416,8 +582,11 @@ class Medication_Side_Effect(Base):
         self.side_effect_id = kwargs.get('side_effect_id')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Medication_Side_Effect"
+        return cls.__name__.lower()
 
 class Billing_Record(Base):
     billing_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -437,8 +606,15 @@ class Billing_Record(Base):
         self.due_date = kwargs.get('due_date')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
+    def mark_paid(self):
+        self.payment_status = 'paid'
+        self.save()
+
     def descriptor(cls):
-        return "Billing_Record"
+        return cls.__name__.lower()
 
 class Veterinary_Practice(Base):
     practice_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -452,8 +628,11 @@ class Veterinary_Practice(Base):
         self.practice_type = kwargs.get('practice_type')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Veterinary_Practice"
+        return cls.__name__.lower()
 
 class Geographic_Health_Patterns(Base):
     pattern_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -465,8 +644,11 @@ class Geographic_Health_Patterns(Base):
         self.region_name = kwargs.get('region_name')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Geographic_Health_Patterns"
+        return cls.__name__.lower()
 
 class Outbreak_Trend(Base):
     trend_id = Column(Integer, primary_key=True, auto_increment=True)
@@ -484,8 +666,11 @@ class Outbreak_Trend(Base):
         self.disease_type = kwargs.get('disease_type')
         self.foreign_keys = []
 
+    def foreign_key(self, key, on_delete=None, on_update=None):
+        self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
+
     def descriptor(cls):
-        return "Outbreak_Trend"
+        return cls.__name__.lower()
 
 # class Company(Base):
 #     """Company model represents a company entity in the system."""
