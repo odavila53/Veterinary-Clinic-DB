@@ -235,10 +235,43 @@ class Base:
             - Return the results as instances of the model.
         """
         pass
+        conn, cursor = MySQL.get_instance()
+        table_name = cls.__name__.lower() + 's'
+
+        sql = f"SELECT * FROM {table_name}"
+
+        try:
+            cursor.execute(sql)
+            
+            # Get all rows. fetchall() returns a list of dictionaries
+            # Ex: [{'id': 1, 'name': 'Alice'}, ...]
+            rows = cursor.fetchall()
+
+            # Convert the list of dictionaries into objects
+            results = []
+            for row in rows:
+                # Create new instance for specific row
+                instance = cls()
+                # Fill the instance with the data
+                for key, value in row.items():
+                    setattr(instance, key, value)
+                
+                # Add the finished object to the list
+                results.append(instance)
+            return results
+        except Exception as e:
+            print(f"Error fetching all records: {e}")
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
     @classmethod
     def query(cls, **filters):
         """Query records based on filters.
+        **filters: Captures keyword arguments as a dictionary
+            Ex: query(name="Alice", age=25) -> filters = {'name': 'Alice', 'age': 25}
+                SELECT * FROM users WHERE name = %s AND status = %s
 
         TODO:
             - Open a connection and cursor.
@@ -246,11 +279,47 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Return the results as instances of the model.
         """
-        pass
+        conn, cursor = MySQL.get_instance()
+        table_name = cls.__name__.lower() + 's'
+
+        # If there are no filters
+        if not filters:
+            sql = f"SELECT * FROM {table_name}"
+            values = []
+        else:
+            where_parts = []
+            values = []
+            for column, value in filters.items():
+                where_parts.append(f"{column} = %s")
+                values.append(value)
+
+            where_and_join = ' AND '.join(where_parts)
+            sql = f"SELECT * FROM {table_name} WHERE {where_and_join}"
+
+        try:
+            # Pass values as the second argument
+            cursor.execute(sql, values)
+            rows = cursor.fetchall()
+
+            results = []
+            for row in rows:
+                instance = cls()
+                for key, val in row.items():
+                    setattr(instance, key, val)
+                results.append(instance)
+            return results
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
     @classmethod
     def create(cls):
         """Create a table for an existing schema.
+
+        For every column, we should get its SQL def, then combine it into a CREATE TABLE
 
         TODO:
             - Open a connection and cursor.
@@ -258,8 +327,21 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+        table_name = cls.__name__.lower() + 's'
+        columns = cls.columns()
+        # Get all columns defs
+        
+        column_defs = []
+        for col_name, col_obj in columns.items():
+            # Get the SQL for this column
+            col_sql = col_obj.to_sql()
+            column_defs.append(f"{col_name} {col_sql}")
+        # Join all columns
+        columns_sql = ', ',join(column_defs)
+        # Build and return the table statement
+        sql = f"CREATE TABLE {table_name} ({columns_sql})"
 
+        return sql
     @classmethod
     def create_schema(cls):
         """Generate the schema for the model in the database.
