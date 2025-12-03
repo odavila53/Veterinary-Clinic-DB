@@ -19,9 +19,12 @@
 #
 # Below you can find two models examples that demonstrate the usage of the base class
 
-from milestones.milestone4.orm_project.orm.columns import Column
-from milestones.milestone4.orm_project.orm.datatypes import Integer, String, Boolean, Date, Float
-from milestones.milestone4.orm_project.orm.base import Base
+# from milestones.milestone4.orm_project.orm.columns import Column
+# from milestones.milestone4.orm_project.orm.datatypes import Integer, String, Boolean, Date, Float
+# from milestones.milestone4.orm_project.orm.base import Base
+from orm.columns import Column
+from orm.datatypes import Integer, String, Boolean, Date, Float
+from orm.base import Base
 
 class User(Base):
     #  Base table for all users in the system
@@ -150,7 +153,7 @@ class Account(Base):
         self.account_id = kwargs.get('account_id')
         self.user_id = kwargs.get('user_id')
         self.last_login = kwargs.get('last_login')
-        self.activation_status = kwargs.get('activation_status')
+        self.activation_status = kwargs.get('activation_status', 'inactive')
         self.deactivation_date = kwargs.get('deactivation_date')
         self.foreign_keys = []
 
@@ -298,7 +301,7 @@ class Pet(Base):
         self.name = kwargs.get('name')
         self.birth_date = kwargs.get('birth_date')
         self.gender = kwargs.get('gender')
-        self.age = kwargs.get('age')
+        self.age = kwargs.get('age', 0)
         self.deceased_date = kwargs.get('deceased_date')
         self.foreign_keys = []
 
@@ -337,7 +340,7 @@ class Emergency_Contact(Base):
         self.phone_number = kwargs.get('phone_number')
         self.relationship = kwargs.get('relationship')
         self.priority_level = kwargs.get('priority_level')
-        self.is_authorized_for_medical = kwargs.get('is_authorized_for_medical')
+        self.is_authorized_for_medical = kwargs.get('is_authorized_for_medical', False)
         self.distance_from_clinic = kwargs.get('distance_from_clinic')
         self.foreign_keys = []
 
@@ -363,11 +366,11 @@ class Appointment(Base):
         self.appointment_id = kwargs.get("appointment_id")
         self.pet_id = kwargs.get("pet_id")
         self.appointment_type = kwargs.get('appointment_type')
-        self.scheduled_date = kwargs.get('scheduled_date')
+        self.scheduled_date = kwargs.get('scheduled_datetime')
         self.status = kwargs.get('status')
         self.actual_start = kwargs.get('actual_start')
         self.actual_end = kwargs.get('actual_end')
-        self.scheduled_duration_min = kwargs.get('scheduled_duration_min')
+        self.scheduled_duration_min = kwargs.get('scheduled_duration_min', 30)
         self.foreign_keys = []
 
     def foreign_key(self, key, on_delete=None, on_update=None):
@@ -433,7 +436,7 @@ class Diagnosis(Base):
         self.record_id = kwargs.get('record_id')
         self.diagnosis_name = kwargs.get('diagnosis_name')
         self.severity_level = kwargs.get('severity_level')
-        self.is_cross_transmissible = kwargs.get('is_cross_transmissible')
+        self.is_cross_transmissible = kwargs.get('is_cross_transmissible', False)
         self.foreign_keys = []
     
     def foreign_key(self, key, on_delete=None, on_update=None):
@@ -601,7 +604,7 @@ class Billing_Record(Base):
         self.billing_id = kwargs.get('billing_id')
         self.treatment_id = kwargs.get('treatment_id')
         self.total_amount = kwargs.get('total_amount')
-        self.payment_status = kwargs.get('payment_status')
+        self.payment_status = kwargs.get('payment_status', 'pending')
         self.billing_date = kwargs.get('billing_date')
         self.due_date = kwargs.get('due_date')
         self.foreign_keys = []
@@ -671,84 +674,3 @@ class Outbreak_Trend(Base):
 
     def descriptor(cls):
         return cls.__name__.lower()
-
-# class Company(Base):
-#     """Company model represents a company entity in the system."""
-
-#     # Define columns using the Column class and the appropriate types from datatypes.py
-#     id = Column(Integer, primary_key=True)
-#     title = Column(String(), nullable=False)
-#     num_employees = Column(Integer, default=0)
-#     field = Column(String(), nullable=False)
-#     is_active = Column(Boolean, default=True)
-
-
-#     def __init__(self, **kwargs):
-#         # Initialize attributes using kwargs, inherited from Base class
-#         super().__init__(**kwargs)
-#         self.title = kwargs.get('title')
-#         self.num_employees = kwargs.get('num_employees', 0)
-#         self.field = kwargs.get('field')
-#         self.is_active = kwargs.get('is_active', True)
-#         self.foreign_keys = []
-
-#     # Custom method to deactivate the user
-#     def deactivate(self):
-#         """Deactivate the user (set is_active to False)."""
-#         self.is_active = False
-#         self.save()  # Save the updated instance back to the database
-
-#     # Create the table User if it doesn't exist in the schema.
-#     def create(self):
-#         self.create_table()
-
-#     # Add custom foreign keys:
-#     # Optimization tip #1: would be nice to implement this in the base model. That way, we don't need to make redundant code for every model
-#     # Optimization tip #2: make your models support also composite keys (e.g., PK/FK).
-#     def foreign_key(self, key, on_delete, on_update):
-#         self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
-
-#     @classmethod
-#     def descriptor(cls):
-#         return cls.__name__.lower()
-
-# class User(Base):
-#     """User model represents a user entity in the system."""
-
-#     # Define columns using the Column class and the appropriate types from datatypes.py
-#     id = Column(Integer, primary_key=True)
-#     name = Column(String(), nullable=False)
-#     email = Column(String(), nullable=True)
-#     age = Column(Integer)
-#     is_active = Column(Boolean, default=True)
-
-
-#     def __init__(self, **kwargs):
-#         # Initialize attributes using kwargs, inherited from Base class
-#         super().__init__(**kwargs)
-#         self.name = kwargs.get('name')
-#         self.email = kwargs.get('email')
-#         self.age = kwargs.get('age')
-#         self.is_active = kwargs.get('is_active', True)
-#         self.foreign_keys = []
-
-#     # Add custom foreign keys:
-#     # Optimization tip #1: would be nice to implement this in the base model. That way, we don't need to make redundant code for every model
-#     # Optimization tip #2: make your models support also composite keys (e.g., PK/FK).
-#     def foreign_key(self, key, on_delete, on_update):
-#         self.foreign_keys.append(Column(Integer, foreign_key=key, on_delete=on_delete, on_update=on_update))
-
-#     # Custom method to check if the user is an adult
-#     def is_adult(self):
-#         """Check if the user is an adult."""
-#         return self.age >= 18
-
-#     # Custom method to deactivate the user
-#     def deactivate(self):
-#         """Deactivate the user (set is_active to False)."""
-#         self.is_active = False
-#         self.save()  # Save the updated instance back to the database
-
-#     @classmethod
-#     def descriptor(cls):
-#         return cls.__name__.lower()

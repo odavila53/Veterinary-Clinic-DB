@@ -30,8 +30,10 @@
 # inherit the methods for database interaction.
 
 
-from milestones.milestone4.orm_project.orm.dbconnectors import MySQL
-from milestones.milestone4.orm_project.orm.columns import Column
+# from milestones.milestone4.orm_project.orm.dbconnectors import MySQL
+# from milestones.milestone4.orm_project.orm.columns import Column
+from orm.dbconnectors import MySQL
+from orm.columns import Column
 
 class Base:
     def __init__(self, **kwargs):
@@ -337,7 +339,7 @@ class Base:
             col_sql = col_obj.to_sql()
             column_defs.append(f"{col_name} {col_sql}")
         # Join all columns
-        columns_sql = ', ',join(column_defs)
+        columns_sql = ', '.join(column_defs)
         # Build and return the table statement
         sql = f"CREATE TABLE {table_name} ({columns_sql})"
 
@@ -399,7 +401,9 @@ class Base:
         """
         pass
 
+    # Got error?
+    @classmethod
     def columns(cls):
         # creates columns in this form
         # {album_id: Column(primary_key, auto_increment, integer)
-        return {field: column for field, column in cls.__dict__.items() if isinstance()}
+        return {field: column for field, column in cls.__dict__.items() if isinstance(column, Column)}
