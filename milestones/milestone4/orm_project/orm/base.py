@@ -289,12 +289,13 @@ class Base:
             sql = f"SELECT * FROM {table_name}"
             values = []
         else:
+            # Separate column names from the values
             where_parts = []
             values = []
             for column, value in filters.items():
                 where_parts.append(f"{column} = %s")
                 values.append(value)
-
+            # join both parts with AND
             where_and_join = ' AND '.join(where_parts)
             sql = f"SELECT * FROM {table_name} WHERE {where_and_join}"
 
@@ -307,10 +308,12 @@ class Base:
             for row in rows:
                 instance = cls()
                 for key, val in row.items():
+                    # setattr allows us to load the data
                     setattr(instance, key, val)
                 results.append(instance)
             return results
         except Exception as e:
+            # If a read fails
             conn.rollback()
             raise e
         finally:
@@ -332,6 +335,7 @@ class Base:
         conn, cursor = MySQL.get_instance()
 
         try:
+            # Get the SQL string and run it
             sql = cls.create_schema()
             cursor.execute(sql)
             conn.commit()
@@ -356,11 +360,13 @@ class Base:
         columns = cls.columns()
         column_defs = []
 
+        # Loop through columns to build: id -> id INTEGER PRIMARY KEY AUTO_INCREMENT
         for col_name, col_obj in columns.items():
             col_sql = col_obj.to_sql()
             column_defs.append(f"{col_name} {col_sql}")
 
-        columns_sql = ', ',join(column_defs)
+        columns_sql = ', '.join(column_defs)
+        # IF NOT EXISTS
         sql = f"CREATE TABLE {table_name} ({columns_sql})"
 
         return sql
@@ -381,13 +387,13 @@ class Base:
         table1 = cls.__name__.lower()
         sql = f"SELECT * FROM {table1}"
 
-        # Add each JOIN
+        # Add each JOIN. Loops through the list of models to join
         for model, on_clause in models:
             table2 = model.__name__.lower()
             sql += f" JOIN {table2} ON {on_clause}"
 
         try:
-            # Execute query
+            # Execute query. Return a list of dic containing columns from all joins
             cursor.execute(sql)
             rows = cursor.fetchall()
             return rows
@@ -396,7 +402,7 @@ class Base:
         finally:
             cursor.close()
             conn.close()
-
+    
     @classmethod
     def where(cls, **conditions):
         """Add WHERE conditions to a query.
@@ -428,7 +434,7 @@ class Base:
             - Construct the GROUP BY clause dynamically based on the provided columns (e.g., `GROUP BY column1, column2`).
             - Return the generated GROUP BY condition string.
         """
-        pass
+        
 
     # Got error?
     @classmethod
