@@ -84,7 +84,7 @@ class Column:
     # TODO: Implement a method to return a dictionary representation of the column (e.g., {"type": "VARCHAR", "nullable": True, ...})
     def to_dict(self):
         return {
-            "type": str(self.type),
+            "type": self.type.to_sql(),
             # Boolean flags
             "primary_key": self.primary_key,
             "nullable": self.nullable,

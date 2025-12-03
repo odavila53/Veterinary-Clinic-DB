@@ -33,14 +33,12 @@
 from milestones.milestone4.orm_project.orm.dbconnectors import MySQL
 from milestones.milestone4.orm_project.orm.columns import Column
 
-
 class Base:
     def __init__(self, **kwargs):
         """Initialize model instance with attributes."""
         self._db = MySQL() # instance of MySQL connector
         for key, value in kwargs.items():
             setattr(self, key, value)
-
 
     def save(self):
         """Insert or update the record in the database.
@@ -50,7 +48,15 @@ class Base:
             - Otherwise, call `_insert()` to insert the new record.
             - Ensure connection and cursor management is handled properly (open and close as needed).
         """
-        pass
+
+        # Users don't need to know if they are inserting or updating. They would just call save()
+        # Check if the instance has an 'id' attribute with a value
+            # hasattr(): Check if the attribute exists
+            # getatrr(): Gets the value (None if not set)
+        if hasattr(self, 'id') and getattr(self, 'id') is not None:
+            self._update()
+        else:
+            self._insert()
 
     def _insert(self):
         """Insert the current instance into the database.
@@ -61,8 +67,47 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+        conn, cursor = MySQL.get_instance()
 
+        # Get the table name from class name (User -> 'users)
+        table_name = self.__class__.__name__.lower() + 's'
+
+        # Get all the column definitions from the class
+        columns = self.__class__.columns()
+        column_names = []
+        values = []
+
+        # Iterate through the list of column names and their values
+        for col_name, col_def in columns.items():
+            # Skip auto increment columns
+            if col_def.auto_increment:
+                continue
+            # Get the value from the instance if it exists
+            if hasattr(self, col_name):
+                column_names.append(col_name)
+                values.append(getattr(self, col_name))
+
+        # Constructing SQL query
+        placeholders = ', '.join(['%s'] * len(values))
+        columns_str = ', '.join(column_names)
+        sql = f"INSERT INTO {table_name} ({columns_str}) VALUES ({placeholders})"
+
+        # Execute with proper error handling
+        try:
+            # Execute query
+            cursor.execute(sql, values)
+            # Commit transaction if successful
+            conn.commit()
+            # Store the auto generated ID in this instance
+            self.id = cursor.lastrowid
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            # Make sure the connection and cursor are closed
+            cursor.close()
+            conn.close()
+    
     def _update(self):
         """Update the current instance in the database.
 
@@ -72,7 +117,39 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation, even if an error occurs.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+        # Ex: UPDATE users SET name = %s, email = %s WHERE id = %s
+        conn, cursor = MySQL.get_instance()
+
+        # Get the table name from class name
+        table_name = self.__class__.__name__.lower() + 's'
+        # Get all column definitions from class
+        columns = self.__class__.columns()
+        # SET clause: name = %s, email = %s
+        set_parts = []
+        values = []
+
+        for col_name, col_def in columns.items():
+            # Get the value from this instance if it exists
+            if hasattr(self, col_name):
+                set_parts.append(f"{col_name} = %s")
+                values.append(getattr(self, col_name))
+
+        # Add it to the values list for the WHERE clause
+        values.append(self.id)
+
+        # Build SQL query
+        set_clause = '. '.join(set_parts)
+        sql = f"UPDATE {table_name} SET {set_clause} WHERE id = %s"
+
+        try:
+            cursor.execute(sql, values)
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
     @classmethod
     def get(cls, table, id):
@@ -84,7 +161,36 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Handle potential exceptions using `try`, `except`, and `finally` blocks.
         """
-        pass
+        conn, cursor = MySQL.get_instance()
+
+        # Build SELECT query. %s is a placeholder
+        sql = f"SELECT * FROM {table} WHERE id = %s"
+
+        try:
+            # Execute query with id as a parameter
+            cursor.execute(sql, (id,))
+            # Get one row (id should be unique since its a PK). row holds the data
+            row = cursor.fetchone()
+
+            # If nothing if found, return None
+            if row is None:
+                return None
+            
+            # Create a new instance of this class
+            instance = cls()
+
+            for key, value in row.items():
+                # Set the attributes for the instance
+                # setattr(): (obj, name, value). Allows the user to map the model without knowing the column names in advance?
+                setattr(instance, key, value)
+
+            return instance
+        except Exception as e:
+            print(f"Error fetching record: {e}")
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
 
     @classmethod
@@ -97,7 +203,26 @@ class Base:
             - Ensure the connection and cursor are properly closed after the operation.
             - Commit the transaction if successful; rollback if there's an error.
         """
-        pass
+        # DELETE FROM table_name WHERE id = %s
+        conn, cursor = MySQL.get_instance()
+
+        # Get table name from class name
+        table_name = cls.__name__.lower() + 's'
+
+        # Build DELETE query
+        sql = f"DELETE FROM {table_name} WHERE id = %s"
+
+        try:
+            # Execute query with id
+            cursor.execute(sql, (id,))
+            # Commit. Should make the deletion permanent
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            raise e
+        finally:
+            cursor.close()
+            conn.close()
 
     @classmethod
     def all(cls):
